@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" id="themeMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Registo de Horas RTP</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-elev: #111c30;
+      --bg-card: #162238;
+      --bg-input: #0e1829;
+      --border: #243554;
+      --text: #eef3fa;
+      --text-muted: #93a4c0;
+      --accent: #2589ff;
+      --accent-hover: #1a73e8;
+      --accent-soft: rgba(37, 137, 255, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.light {
+      --bg: #f3f6fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafd;
+      --border: #d8e1ee;
+      --text: #0f1b2d;
+      --text-muted: #526480;
+      --accent: #0066cc;
+      --accent-hover: #0052a3;
+      --accent-soft: rgba(0, 102, 204, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.11);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.11);
+      --shadow: 0 6px 20px rgba(15, 27, 45, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px calc(92px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0066cc, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(37, 137, 255, 0.35);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Month selector */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .month-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .month-label {
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .month-label strong {
+      display: block;
+      font-size: 1.05rem;
+      text-transform: capitalize;
+    }
+
+    .month-label span {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* Cards & KPIs */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi.primary {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(37, 137, 255, 0.2), rgba(16, 185, 129, 0.14));
+      border-color: rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi.primary .kpi-value {
+      font-size: 2rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value.pos { color: var(--green); }
+    .kpi-value.neg { color: var(--red); }
+
+    /* Live Punch Card */
+    .punch-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .punch-status.active {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .punch-status.active .pulse-dot {
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .punch-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .punch-info strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+
+    .punch-info span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .punch-timer {
+      font-size: 1.12rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: span 2;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 0.98rem;
+      padding: 8px 12px;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .preview-pill {
+      grid-column: span 2;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 137, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .preview-pill strong {
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    /* Entries list */
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-group-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px 2px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .entry-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .entry-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .entry-times {
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-normal { background: var(--accent-soft); color: var(--accent); }
+    .badge-folga { background: var(--amber-soft); color: var(--amber); }
+    .badge-feriado { background: var(--purple-soft); color: var(--purple); }
+    .badge-noite { background: var(--green-soft); color: var(--green); }
+
+    .entry-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .entry-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .entry-total {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-btn.del { color: var(--red); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 10px calc(8px + var(--safe-bottom));
+      z-index: 50;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 681px) {
+      .bottom-nav {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: 680px;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+      }
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #10b981;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: #ef4444; }
+
+    /* Summary breakdown table */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row span { color: var(--text-muted); }
+    .summary-row strong { font-variant-numeric: tabular-nums; }
+
+    /* Install banner */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 137, 255, 0.4);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+    .install-banner.show { display: flex; }
+
+    /* Toggle row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent);
+    }
+
+    /* Search/filter bar */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 1rem; }
+
+    /* Print / PDF */
+    .print-only { display: none; }
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .bottom-nav, .topbar .icon-btn, .install-banner, .no-print, .month-btn, .entry-actions, .toast, .modal-backdrop {
+        display: none !important;
+      }
+      .app {
+        max-width: 100%;
+        padding: 0;
+      }
+      .view { display: none !important; }
+      #view-resumo { display: block !important; }
+      .print-only { display: block !important; }
+      .card, .kpi, .month-bar {
+        background: #fff !important;
+        color: #111 !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .kpi-label, .kpi-sub, .summary-row span, .entry-meta {
+        color: #475569 !important;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 0.84rem;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .print-table th { background: #f1f5f9 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="headerTitle">Registo de Horas RTP</h1>
+          <p id="headerSub">Guarda tudo no telemóvel · 100% offline</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Mudar tema" aria-label="Mudar tema">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+    </header>
+
+    <div class="install-banner" id="installBanner">
+      <span>Instalar <strong>Horas RTP</strong> no ecrã inicial como aplicação?</span>
+      <button class="btn btn-primary btn-sm" id="installBtn">Instalar</button>
+    </div>
+
+    <div class="month-bar">
+      <button class="month-btn" id="prevMonth" aria-label="Mês anterior">‹</button>
+      <div class="month-label" id="currentMonthBtn" title="Toque para voltar ao mês atual">
+        <strong id="monthTitle">Dezembro 2026</strong>
+        <span id="monthSubtitle">Toque aqui para ir ao mês atual</span>
+      </div>
+      <button class="month-btn" id="nextMonth" aria-label="Mês seguinte">›</button>
+    </div>
+
+    <!-- VIEW 1: REGISTO -->
+    <section id="view-registo" class="view active">
+      <div class="kpi-grid">
+        <div class="kpi primary">
+          <div>
+            <div class="kpi-label">Total do mês</div>
+            <div class="kpi-value" id="kpiTotalMain">00h 00m</div>
+            <div class="kpi-sub" id="kpiTotalDec">0,00 h · 0 dias</div>
+          </div>
+          <div style="text-align:right">
+            <div class="kpi-label">Saldo</div>
+            <div class="kpi-value" id="kpiSaldoMain" style="font-size:1.35rem">+00h 00m</div>
+            <div class="kpi-sub" id="kpiMetaSub">Meta: 08:00/dia</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Picagem rápida -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Picagem rápida</span>
+          <span style="font-size:0.76rem;color:var(--text-muted)" id="liveClock">--:--:--</span>
+        </h2>
+        <div class="punch-status" id="punchStatus">
+          <div class="pulse-dot"></div>
+          <div class="punch-info">
+            <strong id="punchTitle">Sem turno ativo</strong>
+            <span id="punchDesc">Carrega em "Marcar Entrada" quando chegares</span>
+          </div>
+          <div class="punch-timer" id="punchTimer"></div>
+        </div>
+        <div id="punchActions">
+          <button class="btn btn-green" id="btnClockIn">▶ Marcar Entrada Agora</button>
+        </div>
+      </div>
+
+      <!-- Registo manual -->
+      <div class="card">
+        <h2 class="card-title">
+          <span id="formTitle">Registo manual / Ajuste</span>
+          <button class="btn btn-secondary btn-sm" id="cancelEditBtn" style="display:none">Cancelar</button>
+        </h2>
+        <form id="entryForm" class="form-grid">
+          <input type="hidden" id="editId" value="" />
+          <div class="field full">
+            <label for="fData">Data</label>
+            <input type="date" id="fData" required />
+          </div>
+          <div class="field">
+            <label for="fEntrada">Entrada</label>
+            <input type="time" id="fEntrada" required />
+          </div>
+          <div class="field">
+            <label for="fSaida">Saída</label>
+            <input type="time" id="fSaida" required />
+          </div>
+          <div class="field">
+            <label for="fPausa">Pausa (minutos)</label>
+            <input type="number" id="fPausa" min="0" max="720" step="1" value="0" />
+          </div>
+          <div class="field">
+            <label for="fTipo">Tipo de dia</label>
+            <select id="fTipo">
+              <option value="normal">Dia normal</option>
+              <option value="folga">Folga / Extra</option>
+              <option value="feriado">Feriado</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="fNotas">Notas / Serviço (opcional)</label>
+            <input type="text" id="fNotas" maxlength="120" placeholder="Ex.: Exterior Funchal, estúdio, turno noite..." />
+          </div>
+          <div class="preview-pill">
+            <span id="previewText">Duração líquida (descontando pausa)</span>
+            <strong id="previewDuration">00h 00m</strong>
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Guardar registo</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista rápida do mês -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>Registos de <span id="listMonthName"></span></span>
+          <span style="font-size:0.78rem;color:var(--text-muted)" id="listCount">0 registos</span>
+        </h2>
+        <div class="filter-pills" id="filterPills">
+          <button class="pill active" data-filter="todos">Todos</button>
+          <button class="pill" data-filter="normal">Normais</button>
+          <button class="pill" data-filter="folga">Folgas / Extra</button>
+          <button class="pill" data-filter="feriado">Feriados</button>
+        </div>
+        <div class="entries-list" id="entriesList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: RESUMO -->
+    <section id="view-resumo" class="view">
+      <div class="print-only" style="margin-bottom:14px">
+        <h2 style="margin:0 0 4px" id="printHeader">Relatório Mensal de Horas — RTP</h2>
+        <p style="margin:0;color:#475569;font-size:0.9rem" id="printSub"></p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi primary">
+          <div>
+            <div class="kpi-label">Soma mensal automática</div>
+            <div class="kpi-value" id="resTotal">00h 00m</div>
+            <div class="kpi-sub" id="resTotalDec">0,00 horas decimais</div>
+          </div>
+          <div style="text-align:right">
+            <div class="kpi-label">Dias trabalhados</div>
+            <div class="kpi-value" id="resDias" style="font-size:1.7rem">0</div>
+            <div class="kpi-sub" id="resRegistos">0 picagens</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Saldo vs. meta</div>
+          <div class="kpi-value" id="resSaldo">+00h 00m</div>
+          <div class="kpi-sub" id="resEsperado">Meta: 00h 00m</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Média por dia</div>
+          <div class="kpi-value" id="resMedia">00h 00m</div>
+          <div class="kpi-sub">Por dia registado</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Em folga / feriado</div>
+          <div class="kpi-value" id="resEspecial">00h 00m</div>
+          <div class="kpi-sub" id="resEspecialDias">0 dias especiais</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Noturnas (est.)</div>
+          <div class="kpi-value" id="resNoite">00h 00m</div>
+          <div class="kpi-sub" id="resNoiteWindow">22:00 – 07:00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Detalhe do cálculo</h2>
+        <div class="summary-row"><span>Total em horas normais</span><strong id="detNormal">00h 00m</strong></div>
+        <div class="summary-row"><span>Total em dias de folga / extra</span><strong id="detFolga">00h 00m</strong></div>
+        <div class="summary-row"><span>Total em feriados</span><strong id="detFeriado">00h 00m</strong></div>
+        <div class="summary-row"><span>Total de pausas descontadas</span><strong id="detPausas">00h 00m</strong></div>
+        <div class="summary-row"><span>Total em horas decimais (p/ folha de salário)</span><strong id="detDecimal">0,00 h</strong></div>
+      </div>
+
+      <div class="card print-only">
+        <h2 class="card-title">Lista de registos do mês</h2>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Entrada</th>
+              <th>Saída</th>
+              <th>Pausa</th>
+              <th>Tipo</th>
+              <th>Total</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody id="printTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card no-print">
+        <h2 class="card-title">Exportar relatório do mês</h2>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn btn-primary" id="exportCsvBtn">Exportar CSV (Excel)</button>
+          <button class="btn btn-secondary" id="printPdfBtn">Imprimir / PDF</button>
+        </div>
+        <p style="margin:0;font-size:0.78rem;color:var(--text-muted)">
+          O ficheiro CSV usa separador <strong>;</strong> e codificação UTF-8 para abrir corretamente no Excel em português.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DEFINIÇÕES -->
+    <section id="view-definicoes" class="view">
+      <div class="card">
+        <h2 class="card-title">Regras de cálculo</h2>
+        <form id="settingsForm" class="form-grid">
+          <div class="field full">
+            <label for="sNome">Título / Nome no relatório (opcional)</label>
+            <input type="text" id="sNome" maxlength="60" placeholder="Ex.: Sandro Ferreira — RTP" />
+          </div>
+          <div class="field">
+            <label for="sMetaDiaria">Meta diária (minutos)</label>
+            <input type="number" id="sMetaDiaria" min="60" max="1440" step="15" />
+          </div>
+          <div class="field">
+            <label for="sPausaPadrao">Pausa padrão (minutos)</label>
+            <input type="number" id="sPausaPadrao" min="0" max="240" step="5" />
+          </div>
+          <div class="field full">
+            <div class="toggle-row">
+              <div>
+                <strong style="font-size:0.88rem">Contar horas noturnas (estimativa)</strong>
+                <div style="font-size:0.76rem;color:var(--text-muted)">Calcula sobreposição bruta com o período definido abaixo</div>
+              </div>
+              <input type="checkbox" id="sNoiteAtivo" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="sNoiteInicio">Início noturno</label>
+            <input type="time" id="sNoiteInicio" />
+          </div>
+          <div class="field">
+            <label for="sNoiteFim">Fim noturno</label>
+            <input type="time" id="sNoiteFim" />
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-primary">Guardar definições</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Cópias de segurança (JSON)</h2>
+        <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-muted)">
+          Todos os dados ficam gravados apenas neste telemóvel. Faz uma cópia de segurança de vez em quando para não perderes o histórico se mudares de telemóvel ou limpares o browser.
+        </p>
+        <div class="btn-row" style="margin-bottom:10px">
+          <button class="btn btn-secondary" id="exportJsonBtn">Exportar cópia</button>
+          <button class="btn btn-secondary" id="importJsonBtn">Importar cópia</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Gestão de dados</h2>
+        <div class="btn-row">
+          <button class="btn btn-red" id="clearMonthBtn">Apagar mês atual</button>
+          <button class="btn btn-red" id="clearAllBtn">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Terminar Picagem -->
+  <div class="modal-backdrop" id="clockOutModal">
+    <div class="modal">
+      <h3>Terminar turno e guardar</h3>
+      <form id="clockOutForm" class="form-grid">
+        <div class="field full">
+          <label for="coSaida">Hora de saída</label>
+          <input type="time" id="coSaida" required />
+        </div>
+        <div class="field">
+          <label for="coPausa">Pausa (min)</label>
+          <input type="number" id="coPausa" min="0" max="720" value="0" />
+        </div>
+        <div class="field">
+          <label for="coTipo">Tipo</label>
+          <select id="coTipo">
+            <option value="normal">Dia normal</option>
+            <option value="folga">Folga / Extra</option>
+            <option value="feriado">Feriado</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="coNotas">Notas (opcional)</label>
+          <input type="text" id="coNotas" maxlength="120" placeholder="Ex.: Exterior, estúdio..." />
+        </div>
+        <div class="field full">
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="coCancelBtn">Cancelar</button>
+            <button type="submit" class="btn btn-green">Guardar turno</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Navegação inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="registo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+      <span>Registo</span>
+    </button>
+    <button class="nav-btn" data-view="resumo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Resumo</span>
+    </button>
+    <button class="nav-btn" data-view="definicoes">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>Definições</span>
+    </button>
+  </nav>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORE_KEYS = {
+        entries: 'horas_rtp_entries_v1',
+        settings: 'horas_rtp_settings_v1',
+        active: 'horas_rtp_active_v1',
+        theme: 'horas_rtp_theme_v1'
+      };
+
+      const MONTHS_PT = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+      ];
+      const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+      const DEFAULT_SETTINGS = {
+        nome: 'Registo de Horas RTP',
+        metaDiaria: 480,      // 8h00 em minutos
+        pausaPadrao: 0,       // minutos
+        noiteAtivo: true,
+        noiteInicio: '22:00',
+        noiteFim: '07:00'
+      };
+
+      // State
+      let entries = loadJSON(STORE_KEYS.entries, []);
+      let settings = Object.assign({}, DEFAULT_SETTINGS, loadJSON(STORE_KEYS.settings, {}));
+      let activePunch = loadJSON(STORE_KEYS.active, null);
+      let currentFilter = 'todos';
+      let deferredInstallPrompt = null;
+
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth(); // 0-11
+
+      // Helpers
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveJSON(key, val) {
+        localStorage.setItem(key, JSON.stringify(val));
+      }
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function todayLocalISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+      function nowLocalHM() {
+        const d = new Date();
+        return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      function parseDateLocal(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+      function formatDatePT(iso) {
+        const d = parseDateLocal(iso);
+        return `${WEEKDAYS_PT[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+      }
+      function hmToMin(hm) {
+        if (!hm || !hm.includes(':')) return 0;
+        const [h, m] = hm.split(':').map(Number);
+        return h * 60 + m;
+      }
+      function formatMin(mins, showSign = false) {
+        const sign = mins < 0 ? '-' : (showSign ? '+' : '');
+        const abs = Math.abs(Math.round(mins));
+        const h = Math.floor(abs / 60);
+        const m = abs % 60;
+        return `${sign}${pad(h)}h ${pad(m)}m`;
+      }
+      function formatDecPT(mins) {
+        return (mins / 60).toFixed(2).replace('.', ',');
+      }
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function showToast(msg, isError = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.toggle('error', isError);
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      // Duration calculations
+      function calcShift(entrada, saida, pausa) {
+        if (!entrada || !saida) return { valid: false, gross: 0, net: 0, overnight: false, nightMin: 0 };
+        const s = hmToMin(entrada);
+        let e = hmToMin(saida);
+        if (s === e) {
+          return { valid: false, gross: 0, net: 0, overnight: false, nightMin: 0 };
+        }
+        let overnight = false;
+        if (e < s) {
+          e += 1440;
+          overnight = true;
+        }
+        const gross = e - s;
+        const p = Math.max(0, Number(pausa) || 0);
+        const net = Math.max(0, gross - p);
+        const nightMin = settings.noiteAtivo ? Math.min(net, calcNightOverlap(s, e)) : 0;
+        return { valid: true, gross, net, overnight, nightMin };
+      }
+
+      function calcNightOverlap(startMin, endMin) {
+        const ns = hmToMin(settings.noiteInicio || '22:00');
+        const ne = hmToMin(settings.noiteFim || '07:00');
+        let windows = [];
+        if (ns === ne) return 0;
+        if (ns > ne) {
+          windows = [
+            [0, ne],
+            [ns, 1440 + ne],
+            [1440 + ns, 2880]
+          ];
+        } else {
+          windows = [
+            [ns, ne],
+            [1440 + ns, 1440 + ne]
+          ];
+        }
+        let total = 0;
+        for (const [ws, we] of windows) {
+          const overlap = Math.min(endMin, we) - Math.max(startMin, ws);
+          if (overlap > 0) total += overlap;
+        }
+        return total;
+      }
+
+      function getMonthKey(y, m) {
+        return `${y}-${pad(m + 1)}`;
+      }
+
+      function getMonthEntries() {
+        const prefix = getMonthKey(viewYear, viewMonth) + '-';
+        return entries
+          .filter((item) => item.data && item.data.startsWith(prefix))
+          .sort((a, b) => {
+            if (a.data !== b.data) return b.data.localeCompare(a.data);
+            return b.entrada.localeCompare(a.entrada);
+          });
+      }
+
+      function computeMonthStats(monthEntries) {
+        let totalNet = 0;
+        let totalPausa = 0;
+        let totalNormal = 0;
+        let totalFolga = 0;
+        let totalFeriado = 0;
+        let totalNight = 0;
+
+        // Group by date so multiple entries on same day compare once against daily target
+        const byDate = {};
+        for (const item of monthEntries) {
+          const calc = calcShift(item.entrada, item.saida, item.pausa);
+          totalNet += calc.net;
+          totalPausa += Math.max(0, Number(item.pausa) || 0);
+          totalNight += calc.nightMin;
+          if (item.tipo === 'folga') totalFolga += calc.net;
+          else if (item.tipo === 'feriado') totalFeriado += calc.net;
+          else totalNormal += calc.net;
+
+          if (!byDate[item.data]) {
+            byDate[item.data] = { net: 0, normalNet: 0, hasNormal: false, specialTypes: new Set(), items: [] };
+          }
+          byDate[item.data].net += calc.net;
+          if (item.tipo === 'normal') {
+            byDate[item.data].hasNormal = true;
+            byDate[item.data].normalNet += calc.net;
+          } else {
+            byDate[item.data].specialTypes.add(item.tipo);
+          }
+          byDate[item.data].items.push(item);
+        }
+
+        const days = Object.keys(byDate);
+        let expected = 0;
+        let specialDays = 0;
+        for (const d of days) {
+          const g = byDate[d];
+          if (g.hasNormal) expected += Number(settings.metaDiaria) || 480;
+          else specialDays += 1;
+        }
+        const saldo = totalNet - expected;
+        const avg = days.length ? Math.round(totalNet / days.length) : 0;
+
+        return {
+          totalNet,
+          totalPausa,
+          totalNormal,
+          totalFolga,
+          totalFeriado,
+          totalEspecial: totalFolga + totalFeriado,
+          totalNight,
+          expected,
+          saldo,
+          avg,
+          daysCount: days.length,
+          specialDays,
+          entriesCount: monthEntries.length,
+          byDate
+        };
+      }
+
+      // Rendering
+      function renderAll() {
+        const monthName = `${MONTHS_PT[viewMonth]} ${viewYear}`;
+        document.getElementById('monthTitle').textContent = monthName;
+        document.getElementById('listMonthName').textContent = monthName;
+        document.getElementById('headerTitle').textContent = settings.nome || 'Registo de Horas RTP';
+
+        const monthEntries = getMonthEntries();
+        const stats = computeMonthStats(monthEntries);
+
+        // Registo top KPIs
+        document.getElementById('kpiTotalMain').textContent = formatMin(stats.totalNet);
+        document.getElementById('kpiTotalDec').textContent = `${formatDecPT(stats.totalNet)} h · ${stats.daysCount} ${stats.daysCount === 1 ? 'dia' : 'dias'}`;
+        const kpiSaldo = document.getElementById('kpiSaldoMain');
+        kpiSaldo.textContent = formatMin(stats.saldo, true);
+        kpiSaldo.className = 'kpi-value ' + (stats.saldo >= 0 ? 'pos' : 'neg');
+        document.getElementById('kpiMetaSub').textContent = `Meta: ${formatMin(settings.metaDiaria)}/dia`;
+
+        // Filtered list
+        const filtered = currentFilter === 'todos'
+          ? monthEntries
+          : monthEntries.filter((x) => x.tipo === currentFilter);
+        document.getElementById('listCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'registo' : 'registos'}`;
+
+        const listEl = document.getElementById('entriesList');
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="empty-state">Ainda não existem registos em ${monthName}${currentFilter !== 'todos' ? ' com este filtro' : ''}.<br/>Usa a picagem rápida ou o formulário acima.</div>`;
+        } else {
+          // Group visually by date
+          const groups = {};
+          for (const item of filtered) {
+            if (!groups[item.data]) groups[item.data] = [];
+            groups[item.data].push(item);
+          }
+          const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+          let html = '';
+          for (const dt of sortedDates) {
+            const daySum = groups[dt].reduce((acc, it) => acc + calcShift(it.entrada, it.saida, it.pausa).net, 0);
+            html += `<div class="day-group-header"><span>${formatDatePT(dt)}</span><span>${formatMin(daySum)}</span></div>`;
+            for (const it of groups[dt]) {
+              const calc = calcShift(it.entrada, it.saida, it.pausa);
+              const badgeCls = it.tipo === 'folga' ? 'badge-folga' : (it.tipo === 'feriado' ? 'badge-feriado' : 'badge-normal');
+              const badgeLbl = it.tipo === 'folga' ? 'Folga/Extra' : (it.tipo === 'feriado' ? 'Feriado' : 'Normal');
+              const noiteBadge = (settings.noiteAtivo && calc.nightMin > 0)
+                ? `<span class="badge badge-noite">Noite ${formatMin(calc.nightMin)}</span>` : '';
+              const nextDayTag = calc.overnight ? ' (+1d)' : '';
+              const pausaTxt = Number(it.pausa) > 0 ? `Pausa: ${it.pausa} min` : 'Sem pausa';
+              const notasTxt = it.notas ? ` · ${escapeHTML(it.notas)}` : '';
+              html += `
+                <div class="entry-item">
+                  <div class="entry-main">
+                    <div class="entry-times">
+                      <span>${it.entrada} → ${it.saida}${nextDayTag}</span>
+                      <span class="badge ${badgeCls}">${badgeLbl}</span>
+                      ${noiteBadge}
+                    </div>
+                    <div class="entry-meta">${pausaTxt}${notasTxt}</div>
+                  </div>
+                  <div class="entry-right">
+                    <div class="entry-total">${formatMin(calc.net)}</div>
+                    <div class="entry-actions">
+                      <button class="mini-btn" data-edit="${it.id}" title="Editar" aria-label="Editar">✎</button>
+                      <button class="mini-btn del" data-del="${it.id}" title="Apagar" aria-label="Apagar">✕</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+          }
+          listEl.innerHTML = html;
+        }
+
+        // Resumo view
+        document.getElementById('resTotal').textContent = formatMin(stats.totalNet);
+        document.getElementById('resTotalDec').textContent = `${formatDecPT(stats.totalNet)} horas decimais`;
+        document.getElementById('resDias').textContent = stats.daysCount;
+        document.getElementById('resRegistos').textContent = `${stats.entriesCount} ${stats.entriesCount === 1 ? 'picagem' : 'picagens'}`;
+        const resSaldo = document.getElementById('resSaldo');
+        resSaldo.textContent = formatMin(stats.saldo, true);
+        resSaldo.className = 'kpi-value ' + (stats.saldo >= 0 ? 'pos' : 'neg');
+        document.getElementById('resEsperado').textContent = `Meta: ${formatMin(stats.expected)}`;
+        document.getElementById('resMedia').textContent = formatMin(stats.avg);
+        document.getElementById('resEspecial').textContent = formatMin(stats.totalEspecial);
+        document.getElementById('resEspecialDias').textContent = `${stats.specialDays} ${stats.specialDays === 1 ? 'dia especial' : 'dias especiais'}`;
+        document.getElementById('resNoite').textContent = settings.noiteAtivo ? formatMin(stats.totalNight) : 'Desativado';
+        document.getElementById('resNoiteWindow').textContent = settings.noiteAtivo ? `${settings.noiteInicio} – ${settings.noiteFim}` : 'Ativar em Definições';
+
+        document.getElementById('detNormal').textContent = formatMin(stats.totalNormal);
+        document.getElementById('detFolga').textContent = formatMin(stats.totalFolga);
+        document.getElementById('detFeriado').textContent = formatMin(stats.totalFeriado);
+        document.getElementById('detPausas').textContent = formatMin(stats.totalPausa);
+        document.getElementById('detDecimal').textContent = `${formatDecPT(stats.totalNet)} h`;
+
+        // Print table
+        document.getElementById('printHeader').textContent = `${settings.nome || 'Registo de Horas RTP'} — ${monthName}`;
+        document.getElementById('printSub').textContent = `Total: ${formatMin(stats.totalNet)} (${formatDecPT(stats.totalNet)} h) · Saldo: ${formatMin(stats.saldo, true)} · Dias: ${stats.daysCount}`;
+        const tbody = document.getElementById('printTableBody');
+        const ascEntries = [...monthEntries].sort((a, b) => a.data.localeCompare(b.data) || a.entrada.localeCompare(b.entrada));
+        tbody.innerHTML = ascEntries.map((it) => {
+          const calc = calcShift(it.entrada, it.saida, it.pausa);
+          const lbl = it.tipo === 'folga' ? 'Folga/Extra' : (it.tipo === 'feriado' ? 'Feriado' : 'Normal');
+          return `<tr>
+            <td>${formatDatePT(it.data)}</td>
+            <td>${it.entrada}</td>
+            <td>${it.saida}${calc.overnight ? ' (+1d)' : ''}</td>
+            <td>${it.pausa} min</td>
+            <td>${lbl}</td>
+            <td><strong>${formatMin(calc.net)}</strong></td>
+            <td>${escapeHTML(it.notas || '')}</td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="7">Sem registos neste mês.</td></tr>';
+
+        renderPunchCard();
+      }
+
+      function escapeHTML(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function renderPunchCard() {
+        const box = document.getElementById('punchStatus');
+        const title = document.getElementById('punchTitle');
+        const desc = document.getElementById('punchDesc');
+        const timer = document.getElementById('punchTimer');
+        const actions = document.getElementById('punchActions');
+
+        if (activePunch && activePunch.startTimestamp) {
+          box.classList.add('active');
+          title.textContent = `Em turno desde ${activePunch.start}`;
+          desc.textContent = formatDatePT(activePunch.date);
+          const diffSec = Math.max(0, Math.floor((Date.now() - activePunch.startTimestamp) / 1000));
+          const hh = Math.floor(diffSec / 3600);
+          const mm = Math.floor((diffSec % 3600) / 60);
+          const ss = diffSec % 60;
+          timer.textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
+          actions.innerHTML = `
+            <div class="btn-row">
+              <button class="btn btn-red" id="btnCancelPunch">Cancelar</button>
+              <button class="btn btn-primary" id="btnClockOut">■ Marcar Saída</button>
+            </div>`;
+          document.getElementById('btnClockOut').onclick = openClockOutModal;
+          document.getElementById('btnCancelPunch').onclick = () => {
+            if (confirm('Cancelar a entrada ativa sem guardar?')) {
+              activePunch = null;
+              saveJSON(STORE_KEYS.active, null);
+              renderPunchCard();
+              showToast('Picagem cancelada');
+            }
+          };
+        } else {
+          box.classList.remove('active');
+          title.textContent = 'Sem turno ativo';
+          desc.textContent = 'Carrega em "Marcar Entrada" quando chegares';
+          timer.textContent = '';
+          actions.innerHTML = `<button class="btn btn-green" id="btnClockIn">▶ Marcar Entrada Agora</button>`;
+          document.getElementById('btnClockIn').onclick = () => {
+            activePunch = {
+              date: todayLocalISO(),
+              start: nowLocalHM(),
+              startTimestamp: Date.now()
+            };
+            saveJSON(STORE_KEYS.active, activePunch);
+            renderPunchCard();
+            showToast(`Entrada marcada às ${activePunch.start}`);
+          };
+        }
+      }
+
+      function openClockOutModal() {
+        document.getElementById('coSaida').value = nowLocalHM();
+        document.getElementById('coPausa').value = settings.pausaPadrao || 0;
+        document.getElementById('coTipo').value = 'normal';
+        document.getElementById('coNotas').value = '';
+        document.getElementById('clockOutModal').classList.add('open');
+      }
+
+      function updateFormPreview() {
+        const e = document.getElementById('fEntrada').value;
+        const s = document.getElementById('fSaida').value;
+        const p = document.getElementById('fPausa').value;
+        const calc = calcShift(e, s, p);
+        const textEl = document.getElementById('previewText');
+        const durEl = document.getElementById('previewDuration');
+        if (!calc.valid) {
+          textEl.textContent = e && s && e === s ? 'Entrada e saída iguais!' : 'Preenche entrada e saída';
+          durEl.textContent = '00h 00m';
+        } else {
+          textEl.textContent = calc.overnight
+            ? 'Turno noturno (termina no dia seguinte)'
+            : 'Duração líquida (descontando pausa)';
+          durEl.textContent = formatMin(calc.net);
+        }
+      }
+
+      function resetForm() {
+        document.getElementById('editId').value = '';
+        document.getElementById('fData').value = todayLocalISO();
+        document.getElementById('fEntrada').value = '09:00';
+        document.getElementById('fSaida').value = '17:00';
+        document.getElementById('fPausa').value = settings.pausaPadrao || 0;
+        document.getElementById('fTipo').value = 'normal';
+        document.getElementById('fNotas').value = '';
+        document.getElementById('formTitle').textContent = 'Registo manual / Ajuste';
+        document.getElementById('saveBtn').textContent = 'Guardar registo';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        updateFormPreview();
+      }
+
+      function loadSettingsToUI() {
+        document.getElementById('sNome').value = settings.nome;
+        document.getElementById('sMetaDiaria').value = settings.metaDiaria;
+        document.getElementById('sPausaPadrao').value = settings.pausaPadrao;
+        document.getElementById('sNoiteAtivo').checked = !!settings.noiteAtivo;
+        document.getElementById('sNoiteInicio').value = settings.noiteInicio || '22:00';
+        document.getElementById('sNoiteFim').value = settings.noiteFim || '07:00';
+      }
+
+      function applyTheme(mode) {
+        document.body.classList.toggle('light', mode === 'light');
+        document.getElementById('themeMeta').content = mode === 'light' ? '#f3f6fb' : '#0b1220';
+        saveJSON(STORE_KEYS.theme, mode);
+      }
+
+      // Events
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const next = document.body.classList.contains('light') ? 'dark' : 'light';
+        applyTheme(next);
+      });
+
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        viewMonth -= 1;
+        if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+        renderAll();
+      });
+
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        viewMonth += 1;
+        if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+        renderAll();
+      });
+
+      document.getElementById('currentMonthBtn').addEventListener('click', () => {
+        const d = new Date();
+        viewYear = d.getFullYear();
+        viewMonth = d.getMonth();
+        renderAll();
+      });
+
+      // Nav tabs
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.view;
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`view-${target}`).classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Filter pills
+      document.querySelectorAll('#filterPills .pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('#filterPills .pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          currentFilter = pill.dataset.filter;
+          renderAll();
+        });
+      });
+
+      // Entry form
+      ['fEntrada', 'fSaida', 'fPausa'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateFormPreview);
+      });
+      document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+      document.getElementById('entryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editId').value;
+        const data = document.getElementById('fData').value;
+        const entrada = document.getElementById('fEntrada').value;
+        const saida = document.getElementById('fSaida').value;
+        const pausa = Math.max(0, Number(document.getElementById('fPausa').value) || 0);
+        const tipo = document.getElementById('fTipo').value;
+        const notas = document.getElementById('fNotas').value.trim();
+
+        const calc = calcShift(entrada, saida, pausa);
+        if (!calc.valid) {
+          showToast('A hora de saída tem de ser diferente da de entrada.', true);
+          return;
+        }
+
+        if (editId) {
+          const idx = entries.findIndex((x) => x.id === editId);
+          if (idx >= 0) {
+            entries[idx] = { id: editId, data, entrada, saida, pausa, tipo, notas };
+            showToast('Registo atualizado!');
+          }
+        } else {
+          entries.push({ id: uid(), data, entrada, saida, pausa, tipo, notas });
+          showToast(`Guardado: ${formatMin(calc.net)}`);
+        }
+        saveJSON(STORE_KEYS.entries, entries);
+
+        // Switch view to saved month so user immediately sees it
+        const dObj = parseDateLocal(data);
+        viewYear = dObj.getFullYear();
+        viewMonth = dObj.getMonth();
+
+        resetForm();
+        renderAll();
+      });
+
+      // Delegated edit/delete
+      document.getElementById('entriesList').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit]');
+        const delBtn = e.target.closest('[data-del]');
+        if (editBtn) {
+          const it = entries.find((x) => x.id === editBtn.dataset.edit);
+          if (!it) return;
+          document.getElementById('editId').value = it.id;
+          document.getElementById('fData').value = it.data;
+          document.getElementById('fEntrada').value = it.entrada;
+          document.getElementById('fSaida').value = it.saida;
+          document.getElementById('fPausa').value = it.pausa;
+          document.getElementById('fTipo').value = it.tipo;
+          document.getElementById('fNotas').value = it.notas || '';
+          document.getElementById('formTitle').textContent = 'Editar registo';
+          document.getElementById('saveBtn').textContent = 'Atualizar registo';
+          document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+          updateFormPreview();
+          document.getElementById('entryForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (delBtn) {
+          const id = delBtn.dataset.del;
+          if (confirm('Apagar este registo?')) {
+            entries = entries.filter((x) => x.id !== id);
+            saveJSON(STORE_KEYS.entries, entries);
+            renderAll();
+            showToast('Registo apagado');
+          }
+        }
+      });
+
+      // Clock out modal
+      document.getElementById('coCancelBtn').addEventListener('click', () => {
+        document.getElementById('clockOutModal').classList.remove('open');
+      });
+      document.getElementById('clockOutForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activePunch) return;
+        const saida = document.getElementById('coSaida').value;
+        const pausa = Math.max(0, Number(document.getElementById('coPausa').value) || 0);
+        const tipo = document.getElementById('coTipo').value;
+        const notas = document.getElementById('coNotas').value.trim();
+
+        const calc = calcShift(activePunch.start, saida, pausa);
+        if (!calc.valid) {
+          showToast('A hora de saída tem de ser diferente da de entrada.', true);
+          return;
+        }
+        entries.push({
+          id: uid(),
+          data: activePunch.date,
+          entrada: activePunch.start,
+          saida,
+          pausa,
+          tipo,
+          notas
+        });
+        saveJSON(STORE_KEYS.entries, entries);
+        const dObj = parseDateLocal(activePunch.date);
+        viewYear = dObj.getFullYear();
+        viewMonth = dObj.getMonth();
+
+        activePunch = null;
+        saveJSON(STORE_KEYS.active, null);
+        document.getElementById('clockOutModal').classList.remove('open');
+        renderAll();
+        showToast(`Turno guardado: ${formatMin(calc.net)}`);
+      });
+
+      // Settings form
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        settings = {
+          nome: document.getElementById('sNome').value.trim() || 'Registo de Horas RTP',
+          metaDiaria: Math.max(60, Number(document.getElementById('sMetaDiaria').value) || 480),
+          pausaPadrao: Math.max(0, Number(document.getElementById('sPausaPadrao').value) || 0),
+          noiteAtivo: document.getElementById('sNoiteAtivo').checked,
+          noiteInicio: document.getElementById('sNoiteInicio').value || '22:00',
+          noiteFim: document.getElementById('sNoiteFim').value || '07:00'
+        };
+        saveJSON(STORE_KEYS.settings, settings);
+        document.getElementById('fPausa').value = settings.pausaPadrao;
+        renderAll();
+        showToast('Definições guardadas!');
+      });
+
+      // Export CSV
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const monthEntries = getMonthEntries().sort((a, b) => a.data.localeCompare(b.data) || a.entrada.localeCompare(b.entrada));
+        const stats = computeMonthStats(monthEntries);
+        const header = ['Data', 'Dia Semana', 'Entrada', 'Saida', 'Dia Seguinte', 'Pausa (min)', 'Tipo', 'Liquido (HH:MM)', 'Liquido (Decimal)', 'Noturnas (est.)', 'Notas'];
+        const rows = [header];
+        for (const it of monthEntries) {
+          const calc = calcShift(it.entrada, it.saida, it.pausa);
+          const d = parseDateLocal(it.data);
+          const tipoLbl = it.tipo === 'folga' ? 'Folga/Extra' : (it.tipo === 'feriado' ? 'Feriado' : 'Normal');
+          rows.push([
+            it.data,
+            WEEKDAYS_PT[d.getDay()],
+            it.entrada,
+            it.saida,
+            calc.overnight ? 'Sim' : 'Não',
+            String(it.pausa),
+            tipoLbl,
+            formatMin(calc.net),
+            formatDecPT(calc.net),
+            settings.noiteAtivo ? formatMin(calc.nightMin) : '',
+            `"${String(it.notas || '').replace(/"/g, '""')}"`
+          ]);
+        }
+        rows.push([]);
+        rows.push(['TOTAL MÊS', '', '', '', '', `${stats.totalPausa} min`, `${stats.daysCount} dias`, formatMin(stats.totalNet), formatDecPT(stats.totalNet), settings.noiteAtivo ? formatMin(stats.totalNight) : '', `Saldo: ${formatMin(stats.saldo, true)}`]);
+        const csv = '\uFEFF' + rows.map((r) => r.join(';')).join('\r\n');
+        downloadFile(csv, `horas-rtp-${getMonthKey(viewYear, viewMonth)}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV exportado!');
+      });
+
+      document.getElementById('printPdfBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Backup JSON export/import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), settings, entries }, null, 2);
+        downloadFile(payload, `backup-horas-rtp-${todayLocalISO()}.json`, 'application/json');
+        showToast('Cópia de segurança exportada!');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed.entries)) throw new Error('Formato inválido');
+            if (confirm(`Importar ${parsed.entries.length} registos? Os dados atuais serão substituídos.`)) {
+              entries = parsed.entries;
+              if (parsed.settings && typeof parsed.settings === 'object') {
+                settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings);
+                saveJSON(STORE_KEYS.settings, settings);
+                loadSettingsToUI();
+              }
+              saveJSON(STORE_KEYS.entries, entries);
+              renderAll();
+              showToast('Cópia importada com sucesso!');
+            }
+          } catch (err) {
+            showToast('Ficheiro de cópia inválido.', true);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Clear data
+      document.getElementById('clearMonthBtn').addEventListener('click', () => {
+        const prefix = getMonthKey(viewYear, viewMonth) + '-';
+        const count = entries.filter((x) => x.data.startsWith(prefix)).length;
+        if (!count) { showToast('Não há registos neste mês.', true); return; }
+        if (confirm(`Apagar todos os ${count} registos de ${MONTHS_PT[viewMonth]} ${viewYear}?`)) {
+          entries = entries.filter((x) => !x.data.startsWith(prefix));
+          saveJSON(STORE_KEYS.entries, entries);
+          renderAll();
+          showToast('Mês apagado.');
+        }
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (!entries.length) { showToast('Não há registos guardados.', true); return; }
+        if (confirm(`Tens a certeza? Vais apagar TODOS os ${entries.length} registos de todos os meses.`)) {
+          if (confirm('Confirmação final: esta ação não pode ser desfeita. Apagar mesmo tudo?')) {
+            entries = [];
+            saveJSON(STORE_KEYS.entries, entries);
+            renderAll();
+            showToast('Todos os registos foram apagados.');
+          }
+        }
+      });
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 200);
+      }
+
+      // Live clock ticker
+      function tick() {
+        const d = new Date();
+        document.getElementById('liveClock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        if (activePunch && activePunch.startTimestamp) {
+          const timerEl = document.getElementById('punchTimer');
+          if (timerEl) {
+            const diffSec = Math.max(0, Math.floor((Date.now() - activePunch.startTimestamp) / 1000));
+            const hh = Math.floor(diffSec / 3600);
+            const mm = Math.floor((diffSec % 3600) / 60);
+            const ss = diffSec % 60;
+            timerEl.textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
+          }
+        }
+      }
+
+      // PWA install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('installBanner').classList.add('show');
+      });
+      document.getElementById('installBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById('installBanner').classList.remove('show');
+      });
+
+      // Register Service Worker (only on http/https)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // Init
+      applyTheme(loadJSON(STORE_KEYS.theme, 'dark'));
+      loadSettingsToUI();
+      resetForm();
+      renderAll();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
